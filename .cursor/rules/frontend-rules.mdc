@@ -1,0 +1,110 @@
+---
+description: "Frontend HTML/JS rules for ASA Institute"
+globs: "frontend/**/*.{html,js}"
+alwaysApply: false
+---
+
+# قواعد الـ Frontend
+
+## القواعد الأساسية
+- كل الصفحات: `lang="ar" dir="rtl"`, خط Cairo
+- لا تستخدم frameworks — Vanilla JS فقط
+- لا jQuery, لا React, لا Bootstrap
+- كل التصميم بـ CSS variables (موجودة في كل ملف)
+
+## CSS Variables الإلزامية
+```css
+--blue-dark: #1a3a6b
+--blue-mid:  #2a5298
+--red:       #e63946
+--red-hover: #c1121f
+--bg:        #f4f6f9
+```
+
+## ربط كل صفحة بالـ API
+```html
+<!-- في كل صفحة داخل مجلد فرعي -->
+<script src="../api.js"></script>
+
+<!-- في index.html فقط -->
+<script src="api.js"></script>
+```
+
+## كيف تستخدم api.js
+```js
+// ✅ جلب طلاب
+API.students.getAll({ page: 1, limit: 15, search: 'أحمد' })
+  .then(res => {
+    // res = { data: [...], total: N, page: N }
+    renderRows(res.data);
+  })
+  .catch(err => console.error(err));
+
+// ✅ إضافة طالب
+API.students.create({ firstName, lastName, nationalId, ... })
+  .then(() => location.href = 'list.html');
+
+// ✅ حذف
+API.students.delete(id).then(() => loadStudents());
+
+// ✅ تحديث
+API.students.update(id, data).then(() => location.href = 'list.html');
+```
+
+## Response Format من الـ API
+
+```js
+// قائمة
+{ data: [...], total: 42, page: 1, limit: 15, totalPages: 3 }
+
+// عنصر واحد
+{ id: 1, firstName: '...', ... }
+```
+
+## أسماء الحقول من الـ API (camelCase)
+```
+students:   id, studentNo, firstName, lastName, nationalId,
+            gender, phone, email, departmentId, departmentName,
+            studyYear, studyType, status, gov, city, address, enrollmentDate
+
+payments:   id, receiptNo, studentId, feeType, amount,
+            dueDate, paymentDate, status
+
+grades:     id, studentId, subjectId, semester,
+            midterm, finalExam, practical, attendanceGrade, total, gradeLetter
+
+attendance: id, studentId, subjectId, date, status (حاضر/غائب/عذر)
+
+schedule:   id, subjectId, subjectName, teacherName,
+            dayOfWeek, startTime, endTime, room
+```
+
+## نمط Loading في الجداول
+```js
+// أظهر loading
+tbody.innerHTML = '<tr><td colspan="7"><span class="spinner"></span> جارٍ التحميل...</td></tr>';
+
+// بعد الـ API
+.then(res => renderRows(res.data))
+.catch(() => tbody.innerHTML = '<tr><td colspan="7">⚠️ خطأ في الاتصال</td></tr>');
+```
+
+## Toast Notification
+```js
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+// استخدام:
+toast('✅ تم الحفظ');
+toast('❌ فشلت العملية');
+```
+
+## تشغيل الـ Frontend
+```bash
+cd "C:\Users\Abdullah\Desktop\ASA المعهد\معهد ASA\frontend"
+python -m http.server 3000
+# ثم افتح: http://localhost:3000
+```

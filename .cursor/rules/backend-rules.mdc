@@ -1,0 +1,61 @@
+---
+description: "ASP.NET Core Web API rules for ASA Institute backend"
+globs: "backend/**/*.cs"
+alwaysApply: false
+---
+
+# قواعد الـ Backend (ASP.NET Core)
+
+## المكتبات المستخدمة
+- .NET 8
+- Entity Framework Core 8 (Pomelo MySQL provider)
+- Swashbuckle (Swagger)
+- لا تضيف مكتبات جديدة بدون إذن
+
+## قواعد الـ Controllers
+
+```csharp
+// ✅ صح — استخدم IActionResult مع Ok/NotFound/BadRequest
+public async Task<IActionResult> GetAll() { ... return Ok(result); }
+
+// ✅ صح — LINQ داخل lambda لا يقبل optional arguments
+var y = int.Parse(month.Split('-')[0]);
+query = query.Where(p => p.Date.Value.Year == y); // ✅
+
+// ❌ غلط
+query = query.Where(p => p.Date.Value.Year == int.Parse(month.Split('-')[0])); // CS0854 error
+```
+
+## بنية الـ Response
+
+```csharp
+// قائمة مع pagination
+return Ok(new { data, total, page, limit, totalPages });
+
+// عنصر واحد
+return Ok(item);
+
+// حذف
+return NoContent();
+
+// خطأ
+return BadRequest(new { message = "..." });
+return NotFound(new { message = "..." });
+```
+
+## قواعد الـ Models
+- Property names: PascalCase في C#
+- Column names: snake_case في DB
+- AppDbContext يعمل الـ mapping عبر `HasColumnName`
+- لا تضع [Required] على strings — استخدم nullable (`string?`)
+
+## قواعد الـ EF Core
+- استخدم `AsQueryable()` ثم `Where()` chains
+- لا تستخدم `Include()` إلا لما تحتاج الـ related entity
+- استخدم `.Select(s => new { ... })` لتقليل البيانات المُرجَعة
+- دايماً `async/await` مع `ToListAsync()`, `FirstOrDefaultAsync()`
+
+## اسم الـ Connection String
+```
+"DefaultConnection": "Server=localhost;Database=asa_institute;User=root;Password=;CharSet=utf8mb4;"
+```

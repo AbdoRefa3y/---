@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الرسوم والمدفوعات — معهد ASA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue-dark:#1a3a6b;--blue-mid:#2a5298;--red:#e63946;--red-hover:#c1121f;--bg:#f4f6f9;--g100:#e9ecef;--g200:#dee2e6;--g400:#adb5bd;--g600:#6c757d;--g800:#343a40;--green:#2d6a4f;--green-bg:#d8f3dc;--sw:220px;--shadow:0 2px 12px rgba(26,58,107,.08);--r:10px}
+body{font-family:"Cairo",sans-serif;background:var(--bg);color:var(--g800);min-height:100vh;display:flex}
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--blue-dark);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100}
+.sb-brand{padding:1.4rem 1rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{width:50px;height:50px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;margin:0 auto 8px}
+.sb-brand-title{font-size:.88rem;font-weight:600;line-height:1.4}
+.sb-nav{list-style:none;padding:.85rem .6rem;flex:1}
+.sb-nav li{margin-bottom:3px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:.65rem .7rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.82);font-size:.8rem;font-weight:500;transition:background .15s}
+.sb-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.sb-link.active{background:var(--red);color:#fff}
+.sb-num{width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;flex-shrink:0}
+.sb-link.active .sb-num{background:rgba(255,255,255,.25)}
+.sb-user{padding:.9rem;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-mid);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.sb-uname{font-size:.82rem;font-weight:600}.sb-urole{font-size:.68rem;color:var(--g400)}
+.main{flex:1;margin-right:var(--sw);display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;padding:.9rem 1.6rem;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50;gap:1rem;flex-wrap:wrap}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--blue-dark)}
+.breadcrumb{font-size:.76rem;color:var(--g600);display:flex;align-items:center;gap:5px;margin-top:2px}
+.breadcrumb a{color:var(--blue-dark);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.5rem 1.1rem;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:background .15s;border:none;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:var(--red-hover)}
+.btn-outline{background:transparent;color:var(--blue-dark);border:1.5px solid var(--g200)}.btn-outline:hover{background:var(--g100)}
+.content{padding:1.4rem 1.6rem 2rem;flex:1}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.2rem}
+.stat-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1.1rem 1.3rem;display:flex;align-items:center;gap:1rem}
+.stat-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.si-green{background:var(--green-bg)}.si-red{background:#ffe0e0}.si-blue{background:#e8f0fe}
+.stat-val{font-size:1.4rem;font-weight:700;color:var(--blue-dark);line-height:1}
+.stat-lbl{font-size:.73rem;color:var(--g600);margin-top:3px}
+.toolbar{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem 1.3rem;display:flex;gap:1rem;align-items:flex-end;margin-bottom:1.2rem;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+label{font-size:.8rem;font-weight:600;color:var(--g800)}
+input,select{padding:.5rem .8rem;border:1.5px solid var(--g200);border-radius:8px;font-family:inherit;font-size:.83rem;color:var(--g800);background:var(--bg);outline:none;width:100%}
+input:focus,select:focus{border-color:var(--blue-mid);background:#fff}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.card-header{padding:1rem 1.4rem;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{font-size:.95rem;font-weight:700;color:var(--blue-dark)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg);padding:.7rem 1rem;text-align:right;font-size:.78rem;font-weight:700;color:var(--g600);border-bottom:1px solid var(--g200)}
+td{padding:.7rem 1rem;font-size:.83rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+.badge{font-size:.72rem;font-weight:600;padding:.2rem .55rem;border-radius:10px;white-space:nowrap}
+.bg-green{background:var(--green-bg);color:var(--green)}
+.bg-orange{background:#fff3e0;color:#e67e22}
+.bg-red{background:#ffe0e0;color:#c1121f}
+.bg-blue{background:#e8f0fe;color:var(--blue-dark)}
+.act-btn{background:none;border:none;cursor:pointer;font-size:.8rem;padding:.25rem .5rem;border-radius:5px;color:var(--g600);font-family:inherit}
+.act-btn:hover{background:var(--g100)}
+.amount{font-weight:700;color:var(--green);direction:ltr;text-align:left}
+.menu-btn{display:none;background:var(--blue-dark);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:1.05rem;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90}
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.overlay.open{display:block}.main{margin-right:0}.menu-btn{display:block}.content{padding:1rem}th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}}
+</style>
+</head>
+<body>
+<div class="overlay" id="ov"></div>
+<aside class="sidebar" id="sb">
+  <div class="sb-brand"><div class="sb-logo">ASA</div><div class="sb-brand-title">نظام إدارة المعهد</div></div>
+  <ul class="sb-nav">
+    <li><a class="sb-link" href="../index.html"><span class="sb-num">00</span> 🏠 <span>لوحة التحكم</span></a></li>
+    <li><a class="sb-link" href="../01-students/list.html"><span class="sb-num">01</span> 🎓 <span>تسجيل الطلاب</span></a></li>
+    <li><a class="sb-link" href="../02-attendance/mark.html"><span class="sb-num">02</span> 📋 <span>الحضور والغياب</span></a></li>
+    <li><a class="sb-link" href="../03-schedule/view.html"><span class="sb-num">03</span> 📅 <span>الجدول والمواعيد</span></a></li>
+    <li><a class="sb-link active" href="list.html"><span class="sb-num">04</span> 💰 <span>الرسوم والمدفوعات</span></a></li>
+    <li><a class="sb-link" href="../05-grades/view.html"><span class="sb-num">05</span> 📊 <span>النتائج والدرجات</span></a></li>
+  </ul>
+  <div class="sb-user"><div class="sb-avatar">م</div><div><div class="sb-uname">محمد أحمد</div><div class="sb-urole">مسؤول النظام</div></div></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="mb">☰</button>
+    <div><h1>الرسوم والمدفوعات</h1><div class="breadcrumb"><a href="../index.html">الرئيسية</a>›<span>المدفوعات</span></div></div>
+    <a class="btn btn-primary" href="add.html">+ تسجيل دفعة</a>
+  </header>
+  <main class="content">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon si-green">💰</div><div><div class="stat-val">124,500 ج</div><div class="stat-lbl">إجمالي المحصل هذا الشهر</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-red">⏳</div><div><div class="stat-val">38,200 ج</div><div class="stat-lbl">مبالغ متأخرة / متبقية</div></div></div>
+      <div class="stat-card"><div class="stat-icon si-blue">📋</div><div><div class="stat-val">287</div><div class="stat-lbl">عدد المعاملات هذا الشهر</div></div></div>
+    </div>
+    <div class="toolbar">
+      <div class="fg"><label>بحث باسم الطالب</label><input type="search" placeholder="اسم الطالب أو الرقم..."></div>
+      <div class="fg"><label>نوع الرسوم</label><select><option value="all">كل الأنواع</option><option>رسوم دراسية</option><option>رسوم تسجيل</option><option>رسوم مكتبة</option><option>رسوم امتحانات</option></select></div>
+      <div class="fg"><label>الحالة</label><select><option value="all">الكل</option><option>مدفوع</option><option>جزئي</option><option>متأخر</option></select></div>
+      <div class="fg"><label>الشهر</label><select><option>يونيو 2026</option><option>مايو 2026</option><option>أبريل 2026</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>💳 سجل المدفوعات</h2><span style="font-size:.8rem;color:var(--g600)">12 معاملة</span></div>
+      <table>
+        <thead><tr><th>#</th><th>اسم الطالب</th><th>نوع الرسوم</th><th>المبلغ المطلوب</th><th>المبلغ المدفوع</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="pay-body"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../api.js"></script>
+<script>
+var PAGE_SIZE=15, currentPage=1, totalCount=0;
+
+function loadPayments(){
+  var search = (document.getElementById('searchInput')||{}).value||'';
+  var ftype  = (document.getElementById('filterType')||{}).value||'';
+  var fstat  = (document.getElementById('filterStatus')||{}).value||'';
+  var fmonth = (document.getElementById('filterMonth')||{}).value||'';
+  var tbody  = document.getElementById('tableBody');
+  if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:1.5rem">جارٍ التحميل...</td></tr>';
+  var p={page:currentPage,pageSize:PAGE_SIZE};
+  if(search) p.search=search;
+  if(ftype)  p.feeType=ftype;
+  if(fstat)  p.status=fstat;
+  if(fmonth) p.month=fmonth;
+  API.payments.getAll(p).then(function(res){
+    var rows=res.data||res; totalCount=res.total||rows.length;
+    renderRows(rows);
+    var lbl=document.getElementById('countLabel');
+    if(lbl) lbl.textContent=totalCount+' سجل';
+  }).catch(function(){ if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#e63946">⚠️ خطأ في الاتصال</td></tr>'; });
+  // stats
+  API.payments.getStats(fmonth).then(function(s){
+    var els={total:s.total,paid:s.paid,unpaid:s.unpaid,overdue:s.overdue};
+    Object.entries(els).forEach(function(e){
+      var el=document.getElementById('stat-'+e[0]);
+      if(el) el.textContent=e[1]||0;
+    });
+    var am=document.getElementById('stat-amount');
+    if(am) am.textContent=(s.paidAmount||0).toLocaleString('ar-EG')+'  ج.م';
+  }).catch(function(){});
+}
+
+function renderRows(rows){
+  var tbody=document.getElementById('tableBody');
+  if(!tbody) return;
+  if(!rows.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:#adb5bd">لا توجد مدفوعات</td></tr>'; return; }
+  var STATUS={'مدفوع':'paid','غير مدفوع':'unpaid','متأخر':'overdue'};
+  tbody.innerHTML=rows.map(function(p){
+    var name=(p.studentName||p.firstName+' '+p.lastName||'—').trim();
+    var dt=p.paymentDate?p.paymentDate.substring(0,10):'-';
+    return '<tr>'+
+      '<td>'+p.receiptNo+'</td>'+
+      '<td>'+name+'</td>'+
+      '<td>'+p.feeType+'</td>'+
+      '<td>'+Number(p.amount).toLocaleString('ar-EG')+' ج.م</td>'+
+      '<td>'+dt+'</td>'+
+      '<td><span class="pill '+(STATUS[p.status]||'unpaid')+'">'+p.status+'</span></td>'+
+      '<td><div class="actions">'+
+        (p.status!=='مدفوع'?'<button class="action-btn pay" onclick="payNow('+p.id+')" title="تسجيل دفع">💳</button>':'')+
+        '<button class="action-btn del" onclick="delPayment('+p.id+')" title="حذف">🗑️</button>'+
+      '</div></td></tr>';
+  }).join('');
+}
+
+function payNow(id){
+  if(!confirm('تأكيد تسجيل الدفعة؟')) return;
+  API.payments.pay(id,{paymentDate:new Date().toISOString().split('T')[0]})
+    .then(function(){ loadPayments(); })
+    .catch(function(){ alert('❌ فشل تسجيل الدفع'); });
+}
+
+function delPayment(id){
+  if(!confirm('هل تريد حذف هذه الدفعة؟')) return;
+  API.payments.delete(id).then(function(){ loadPayments(); }).catch(function(){ alert('❌ فشل الحذف'); });
+}
+
+function filterTable(){ currentPage=1; loadPayments(); }
+
+(function(){
+  var m=document.getElementById('mb')||document.getElementById('menuToggle');
+  var s=document.getElementById('sb')||document.getElementById('sidebar');
+  var o=document.getElementById('ov')||document.getElementById('sidebarOverlay');
+  function close(){ s&&s.classList.remove('open'); o&&o.classList.remove('open'); }
+  m&&m.addEventListener('click',function(){ s&&s.classList.toggle('open'); o&&o.classList.toggle('open'); });
+  o&&o.addEventListener('click',close);
+})();
+
+loadPayments();
+</script>
+</body></html>

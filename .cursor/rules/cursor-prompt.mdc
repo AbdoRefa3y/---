@@ -1,0 +1,82 @@
+---
+description: "How to prompt Cursor effectively for this project"
+alwaysApply: true
+---
+
+# كيف تتعامل مع Cursor في هذا المشروع
+
+## قبل أي طلب — اقرأ السياق
+اقرأ ملف `project-context.mdc` دائماً. يحتوي على:
+- كل مسارات الملفات
+- بنية قاعدة البيانات
+- بنية الـ API
+- قواعد التصميم
+
+---
+
+## نماذج طلبات فعّالة
+
+### إضافة ميزة في Backend
+```
+في StudentsController.cs، أضف endpoint جديد:
+GET /api/students/export يرجع كل الطلاب كـ CSV
+اتبع نفس نمط GetAll() الموجود
+لا تغير الـ Response format الحالي
+```
+
+### تعديل صفحة Frontend
+```
+في frontend/01-students/list.html:
+- الجدول فاضي حتى لو الـ API شغّال
+- اكتشف السبب في دالة loadStudents()
+- الـ API يرجع { data: [...], total: N }
+- لا تغير الـ CSS أو الـ HTML structure
+```
+
+### إصلاح خطأ
+```
+الخطأ: [انسخ نص الخطأ كامل]
+الملف: [مسار الملف]
+السطر: [رقم السطر]
+لا تغير منطق باقي الكود
+```
+
+### إضافة صفحة جديدة
+```
+أنشئ frontend/06-reports/monthly.html
+- نفس تصميم باقي الصفحات (sidebar, topbar, RTL, Cairo)
+- استخدم api.js الموجود
+- اجلب البيانات من GET /api/payments/stats
+- لا تستخدم frameworks
+```
+
+---
+
+## قواعد يجب على Cursor اتباعها دائماً
+
+1. **لا تغير الـ CSS Variables** — استخدمها كما هي
+2. **لا تضيف مكتبات** — Vanilla JS فقط في Frontend
+3. **لا تغير بنية الـ API Response** — الـ Frontend يعتمد عليها
+4. **استخدم async/await** في C# و .then/.catch في JS
+5. **أي تعديل في DB Schema** يجب يتعكس في AppDbContext.cs
+6. **الـ RTL إلزامي** — كل HTML لازم `dir="rtl"`
+7. **لا تنسَ `<script src="../api.js"></script>`** في كل صفحة
+
+---
+
+## مستوى المشروع الحالي
+
+✅ مكتمل:
+- Frontend: 10 صفحات HTML
+- Backend: API كامل مع 6 Controllers
+- Database: Schema كامل مع triggers و views
+- ربط list.html, add.html, edit.html بالـ API
+
+🔄 جارٍ:
+- اختبار الـ API مع بيانات حقيقية
+- ربط باقي الصفحات
+
+⏳ لم يبدأ:
+- Authentication (تسجيل دخول)
+- صفحة التقارير
+- Export Excel/PDF

@@ -1,0 +1,176 @@
+---
+description: "ASA Institute — full project context, architecture, and rules"
+alwaysApply: true
+---
+
+# معهد ASA — نظام الإدارة (مشروع تخرج NCI)
+
+## هدف المشروع
+نظام إدارة معهد تعليمي قابل للبيع كـ SaaS. يُقدَّم كمشروع تخرج لمعهد نظم ومعلومات إدارية NCI.
+
+---
+
+## المعمارية (3 طبقات)
+
+```
+Frontend (HTML/JS)  →  ASP.NET Core Web API  →  MySQL (XAMPP)
+localhost:3000           localhost:5000/api        asa_institute DB
+```
+
+---
+
+## مسارات الملفات
+
+```
+معهد ASA/
+├── frontend/
+│   ├── api.js                        ← عميل API مشترك لكل الصفحات
+│   ├── index.html                    ← Dashboard
+│   ├── 01-students/
+│   │   ├── list.html                 ← قائمة الطلاب (ربطت بـ API ✅)
+│   │   ├── add.html                  ← إضافة طالب (ربطت بـ API ✅)
+│   │   └── edit.html                 ← تعديل طالب (ربطت بـ API ✅)
+│   ├── 02-attendance/
+│   │   ├── mark.html                 ← تسجيل حضور (api.js مُضمَّن)
+│   │   └── report.html               ← تقرير حضور (api.js مُضمَّن)
+│   ├── 03-schedule/
+│   │   ├── view.html                 ← عرض الجدول (api.js مُضمَّن)
+│   │   └── add.html                  ← إضافة محاضرة (api.js مُضمَّن)
+│   ├── 04-payments/
+│   │   ├── list.html                 ← قائمة المدفوعات (api.js مُضمَّن)
+│   │   └── add.html                  ← إضافة دفعة (api.js مُضمَّن)
+│   └── 05-grades/
+│       ├── enter.html                ← إدخال درجات (api.js مُضمَّن)
+│       └── view.html                 ← عرض نتائج (api.js مُضمَّن)
+│
+├── backend/ASAInstitute.API/
+│   ├── ASAInstitute.API.csproj       ← .NET 8, Pomelo MySQL, Swagger
+│   ├── Program.cs                    ← CORS AllowAny, Swagger, MySQL
+│   ├── appsettings.json              ← ConnectionString → asa_institute DB
+│   ├── Data/AppDbContext.cs          ← EF Core, snake_case mapping
+│   ├── Models/                       ← Department, Student, Subject, Teacher,
+│   │                                    Attendance, Schedule, Payment, Grade
+│   └── Controllers/
+│       ├── StudentsController.cs     ← GET(search/filter/page), stats, POST, PUT, DELETE
+│       ├── AttendanceController.cs   ← sheet, mark(bulk upsert), report, at-risk
+│       ├── ScheduleController.cs     ← grid(by day), POST(conflict check), PUT, DELETE
+│       ├── PaymentsController.cs     ← list, stats, POST(auto receipt), PATCH/pay, DELETE
+│       ├── GradesController.cs       ← list, stats, POST(upsert), bulk, DELETE
+│       └── DepartmentsController.cs  ← departments, subjects, teachers
+│
+└── database/
+    └── schema.sql                    ← 9 tables + triggers + views
+```
+
+---
+
+## قاعدة البيانات — الجداول
+
+```sql
+users          → id, username, password, role, name
+departments    → id, name, code
+students       → id, student_no(auto trigger), first_name, last_name,
+                 national_id, birth_date, gender, phone, email,
+                 dept_id, study_year, study_type, status,
+                 gov, city, address, enrollment_date
+subjects       → id, name, code, dept_id, teacher_id, credit_hours, semester
+teachers       → id, name, email, phone, dept_id, specialization
+schedule       → id, subject_id, day_of_week, start_time, end_time, room, semester
+attendance     → id, student_id, subject_id, date, status(حاضر/غائب/عذر), notes
+payments       → id, student_id, receipt_no(auto), fee_type, amount,
+                 due_date, payment_date, status(trigger auto-update), notes
+grades         → id, student_id, subject_id, semester,
+                 midterm, final_exam, practical, attendance_grade, total(computed)
+```
+
+**Views:** `v_student_summary`, `v_monthly_revenue`
+
+---
+
+## API Endpoints
+
+| Controller       | Endpoints الأساسية |
+|------------------|--------------------|
+| Students         | GET /api/students?search&dept&year&status&page&limit |
+|                  | GET /api/students/stats |
+|                  | GET /api/students/{id} |
+|                  | POST /api/students |
+|                  | PUT /api/students/{id} |
+|                  | DELETE /api/students/{id} |
+| Attendance       | GET /api/attendance/sheet?subjectId&date |
+|                  | POST /api/attendance/mark (bulk) |
+|                  | GET /api/attendance/report |
+|                  | GET /api/attendance/at-risk?threshold=75 |
+| Schedule         | GET /api/schedule (grid by day) |
+|                  | POST /api/schedule (conflict check) |
+| Payments         | GET /api/payments?month=YYYY-MM |
+|                  | GET /api/payments/stats |
+|                  | POST /api/payments (auto receipt_no) |
+|                  | PATCH /api/payments/{id}/pay |
+| Grades           | GET /api/grades?studentId&subjectId&semester |
+|                  | POST /api/grades (upsert) |
+|                  | POST /api/grades/bulk |
+| Departments      | GET /api/departments |
+|                  | GET /api/departments/subjects |
+|                  | GET /api/departments/teachers |
+
+---
+
+## api.js — بنية العميل
+
+```js
+const API = {
+  BASE_URL: 'http://localhost:5000/api',
+  // methods: get, post, put, patch, delete
+  students:    { getAll(params), getById(id), getStats(), create(data), update(id,data), delete(id) }
+  attendance:  { getSheet(subjectId,date), mark(data), getReport(params), getAtRisk(threshold) }
+  schedule:    { getGrid(params), getById(id), create(data), update(id,data), delete(id) }
+  payments:    { getAll(params), getById(id), getStats(month), create(data), pay(id,data), delete(id) }
+  grades:      { getAll(params), getStats(params), save(data), bulkSave(list), delete(id) }
+  departments: { getAll(), getSubjects(params), getTeachers(deptId) }
+}
+```
+
+---
+
+## التصميم (CSS Variables)
+
+```css
+--blue-dark: #1a3a6b   /* sidebar, headings */
+--blue-mid:  #2a5298   /* accents */
+--red:       #e63946   /* primary buttons, logo */
+--red-hover: #c1121f
+--bg:        #f4f6f9
+```
+
+- الخط: Cairo (Google Fonts)
+- الاتجاه: RTL (lang="ar" dir="rtl")
+- الـ sidebar: ثابت على اليمين، عرض 220px
+
+---
+
+## كيف تشغّل المشروع
+
+```bash
+# 1. شغّل XAMPP → Apache + MySQL
+# 2. شغّل الـ API
+dotnet run --project "C:\Users\Abdullah\Desktop\ASA المعهد\معهد ASA\backend\ASAInstitute.API\ASAInstitute.API.csproj"
+# → يعمل على http://localhost:5000
+# → Swagger على http://localhost:5000/swagger
+
+# 3. شغّل Frontend server
+cd "C:\Users\Abdullah\Desktop\ASA المعهد\معهد ASA\frontend"
+python -m http.server 3000
+# → http://localhost:3000
+```
+
+---
+
+## قواعد العمل (مهم جداً)
+
+1. **لا تكسر الـ API contract** — أي تعديل في Controller يجب يتوافق مع api.js
+2. **الـ database فاضية** — لازم تضيف بيانات تجريبية من phpMyAdmin أو SQL
+3. **CORS مفعّل** — AllowAnyOrigin في Program.cs
+4. **snake_case في DB، PascalCase في C#** — AppDbContext بيعمل الـ mapping
+5. **كل صفحة HTML فيها `<script src="../api.js"></script>`** (أو `api.js` للـ index)
+6. **الـ StudentsController بيرجع:** `{ data: [...], total: N, page: N, limit: N, totalPages: N }`

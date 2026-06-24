@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>النتائج والدرجات — معهد ASA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue-dark:#1a3a6b;--blue-mid:#2a5298;--red:#e63946;--red-hover:#c1121f;--bg:#f4f6f9;--g100:#e9ecef;--g200:#dee2e6;--g400:#adb5bd;--g600:#6c757d;--g800:#343a40;--green:#2d6a4f;--green-bg:#d8f3dc;--sw:220px;--shadow:0 2px 12px rgba(26,58,107,.08);--r:10px}
+body{font-family:"Cairo",sans-serif;background:var(--bg);color:var(--g800);min-height:100vh;display:flex}
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--blue-dark);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100}
+.sb-brand{padding:1.4rem 1rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{width:50px;height:50px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;margin:0 auto 8px}
+.sb-brand-title{font-size:.88rem;font-weight:600;line-height:1.4}
+.sb-nav{list-style:none;padding:.85rem .6rem;flex:1}
+.sb-nav li{margin-bottom:3px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:.65rem .7rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.82);font-size:.8rem;font-weight:500;transition:background .15s}
+.sb-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.sb-link.active{background:var(--red);color:#fff}
+.sb-num{width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;flex-shrink:0}
+.sb-link.active .sb-num{background:rgba(255,255,255,.25)}
+.sb-user{padding:.9rem;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-mid);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.sb-uname{font-size:.82rem;font-weight:600}.sb-urole{font-size:.68rem;color:var(--g400)}
+.main{flex:1;margin-right:var(--sw);display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;padding:.9rem 1.6rem;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50;gap:1rem;flex-wrap:wrap}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--blue-dark)}
+.breadcrumb{font-size:.76rem;color:var(--g600);display:flex;align-items:center;gap:5px;margin-top:2px}
+.breadcrumb a{color:var(--blue-dark);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.5rem 1.1rem;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:background .15s;border:none;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:var(--red-hover)}
+.btn-outline{background:transparent;color:var(--blue-dark);border:1.5px solid var(--g200)}.btn-outline:hover{background:var(--g100)}
+.content{padding:1.4rem 1.6rem 2rem;flex:1}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.2rem}
+.stat-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem 1.2rem;text-align:center}
+.stat-val{font-size:1.8rem;font-weight:700;color:var(--blue-dark);line-height:1}
+.stat-lbl{font-size:.73rem;color:var(--g600);margin-top:4px}
+.stat-card.A-card .stat-val{color:#2d6a4f}
+.stat-card.F-card .stat-val{color:var(--red)}
+.filter-bar{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:1rem 1.3rem;display:flex;gap:1rem;align-items:flex-end;margin-bottom:1.2rem;flex-wrap:wrap}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+label{font-size:.8rem;font-weight:600;color:var(--g800)}
+input,select{padding:.5rem .8rem;border:1.5px solid var(--g200);border-radius:8px;font-family:inherit;font-size:.83rem;color:var(--g800);background:var(--bg);outline:none;width:100%}
+input:focus,select:focus{border-color:var(--blue-mid);background:#fff}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.card-header{padding:1rem 1.4rem;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.card-header h2{font-size:.95rem;font-weight:700;color:var(--blue-dark)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg);padding:.7rem 1rem;text-align:right;font-size:.78rem;font-weight:700;color:var(--g600);border-bottom:1px solid var(--g200)}
+td{padding:.7rem 1rem;font-size:.83rem;border-bottom:1px solid var(--g100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+.grade-letter{font-size:.78rem;font-weight:700;padding:.2rem .55rem;border-radius:6px;display:inline-block}
+.A{background:#d8f3dc;color:#1b4332}.B{background:#e8f0fe;color:#1a3a6b}.C{background:#fff3e0;color:#7b3f00}.D{background:#ffe0e0;color:#c1121f}.F{background:#f8d7da;color:#721c24}
+.bar-wrap{background:var(--g100);border-radius:20px;height:7px;width:80px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar-fill{height:100%;border-radius:20px}
+.rank-badge{background:var(--g100);color:var(--g600);font-size:.72rem;font-weight:700;padding:.15rem .45rem;border-radius:5px}
+.rank-badge.r1{background:#fff3cd;color:#856404}
+.act-btn{background:none;border:none;cursor:pointer;font-size:.8rem;padding:.25rem .5rem;border-radius:5px;color:var(--g600);font-family:inherit}
+.act-btn:hover{background:var(--g100)}
+.menu-btn{display:none;background:var(--blue-dark);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:1.05rem;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90}
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.overlay.open{display:block}.main{margin-right:0}.menu-btn{display:block}.content{padding:1rem}th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}}
+</style>
+</head>
+<body>
+<div class="overlay" id="ov"></div>
+<aside class="sidebar" id="sb">
+  <div class="sb-brand"><div class="sb-logo">ASA</div><div class="sb-brand-title">نظام إدارة المعهد</div></div>
+  <ul class="sb-nav">
+    <li><a class="sb-link" href="../index.html"><span class="sb-num">00</span> 🏠 <span>لوحة التحكم</span></a></li>
+    <li><a class="sb-link" href="../01-students/list.html"><span class="sb-num">01</span> 🎓 <span>تسجيل الطلاب</span></a></li>
+    <li><a class="sb-link" href="../02-attendance/mark.html"><span class="sb-num">02</span> 📋 <span>الحضور والغياب</span></a></li>
+    <li><a class="sb-link" href="../03-schedule/view.html"><span class="sb-num">03</span> 📅 <span>الجدول والمواعيد</span></a></li>
+    <li><a class="sb-link" href="../04-payments/list.html"><span class="sb-num">04</span> 💰 <span>الرسوم والمدفوعات</span></a></li>
+    <li><a class="sb-link active" href="view.html"><span class="sb-num">05</span> 📊 <span>النتائج والدرجات</span></a></li>
+  </ul>
+  <div class="sb-user"><div class="sb-avatar">م</div><div><div class="sb-uname">محمد أحمد</div><div class="sb-urole">مسؤول النظام</div></div></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="mb">☰</button>
+    <div><h1>النتائج والدرجات</h1><div class="breadcrumb"><a href="../index.html">الرئيسية</a>›<span>الدرجات</span></div></div>
+    <a class="btn btn-primary" href="enter.html">✏️ إدخال درجات</a>
+  </header>
+  <main class="content">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val">78.4</div><div class="stat-lbl">متوسط الدرجات</div></div>
+      <div class="stat-card A-card"><div class="stat-val">4</div><div class="stat-lbl">تقدير A (ممتاز)</div></div>
+      <div class="stat-card"><div class="stat-val">83%</div><div class="stat-lbl">نسبة النجاح</div></div>
+      <div class="stat-card F-card"><div class="stat-val">2</div><div class="stat-lbl">راسب</div></div>
+    </div>
+    <div class="filter-bar">
+      <div class="fg"><label>المادة</label><select><option>نظم المعلومات الإدارية</option><option>قواعد البيانات</option><option>محاسبة مالية</option><option>إدارة الأعمال</option></select></div>
+      <div class="fg"><label>القسم</label><select><option value="all">كل الأقسام</option><option>نظم معلومات</option><option>محاسبة</option><option>إدارة أعمال</option></select></div>
+      <div class="fg"><label>السنة</label><select><option>الثانية</option><option>الأولى</option><option>الثالثة</option></select></div>
+      <div class="fg"><label>الفصل</label><select><option>الفصل الأول 2025-2026</option><option>الفصل الثاني</option></select></div>
+      <div class="fg"><label>التقدير</label><select><option value="all">الكل</option><option>A</option><option>B</option><option>C</option><option>D</option><option>F</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>📊 نتائج الطلاب — نظم المعلومات الإدارية</h2><span style="font-size:.8rem;color:var(--g600)">12 طالب</span></div>
+      <table>
+        <thead><tr><th>الترتيب</th><th>اسم الطالب</th><th>القسم</th><th>أعمال السنة<br><small style="font-weight:400;opacity:.7">/40</small></th><th>النهائي<br><small style="font-weight:400;opacity:.7">/60</small></th><th>المجموع<br><small style="font-weight:400;opacity:.7">/100</small></th><th>التقدير</th><th>إجراءات</th></tr></thead>
+        <tbody id="grades-body"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+<script src="../api.js"></script>
+<script>
+function loadGrades(){
+  var subjectId=(document.getElementById('subject-sel')||document.getElementById('subject')||{}).value||'';
+  var semester =(document.getElementById('semester')||{}).value||'';
+  var tbody=document.getElementById('grades-body');
+  if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:1.5rem">جارٍ التحميل...</td></tr>';
+  var p={};
+  if(subjectId) p.subjectId=subjectId;
+  if(semester)  p.semester=semester;
+  API.grades.getAll(p).then(function(res){
+    var rows=res.data||res;
+    renderGrades(rows);
+  }).catch(function(){ if(tbody) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:#e63946">⚠️ خطأ</td></tr>'; });
+  // تعبئة المواد
+  API.departments.getSubjects().then(function(res){
+    var subs=res.data||res;
+    var sel=document.getElementById('subject-sel')||document.getElementById('subject');
+    if(!sel||sel.options.length>1) return;
+    sel.innerHTML='<option value="">كل المواد</option>'+
+      subs.map(function(s){ return '<option value="'+s.id+'">'+s.name+'</option>'; }).join('');
+  }).catch(function(){});
+}
+
+function renderGrades(list){
+  var tbody=document.getElementById('grades-body');
+  if(!tbody) return;
+  if(!list.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:#adb5bd">لا توجد نتائج</td></tr>'; return; }
+  var sorted=list.slice().sort(function(a,b){ return (b.total||0)-(a.total||0); });
+  var GRADE_CLASS={'A+':'grade-a','A':'grade-a','B+':'grade-b','B':'grade-b','C+':'grade-c','C':'grade-c','D':'grade-d','F':'grade-f'};
+  tbody.innerHTML=sorted.map(function(g,i){
+    var name=(g.studentName||g.firstName+' '+g.lastName||'—').trim();
+    var tot=g.total||0;
+    var letter=g.gradeLetter||'—';
+    var pct=Math.min(100,Math.round(tot));
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+name+'</td>'+
+      '<td>'+(g.subjectName||'—')+'</td>'+
+      '<td>'+(g.midterm||0)+'</td>'+
+      '<td>'+(g.finalExam||0)+'</td>'+
+      '<td>'+tot+'<div style="height:4px;background:#e9ecef;border-radius:2px;margin-top:4px"><div style="height:4px;background:#1a3a6b;border-radius:2px;width:'+pct+'%"></div></div></td>'+
+      '<td><span class="pill '+(GRADE_CLASS[letter]||'grade-f')+'">'+letter+'</span></td>'+
+    '</tr>';
+  }).join('');
+}
+
+(function(){
+  var m=document.getElementById('mb')||document.getElementById('menuToggle');
+  var s=document.getElementById('sb')||document.getElementById('sidebar');
+  var o=document.getElementById('ov')||document.getElementById('sidebarOverlay');
+  m&&m.addEventListener('click',function(){ s&&s.classList.toggle('open'); o&&o.classList.toggle('open'); });
+  o&&o.addEventListener('click',function(){ s&&s.classList.remove('open'); o&&o.classList.remove('open'); });
+})();
+
+loadGrades();
+</script>
+</body></html>

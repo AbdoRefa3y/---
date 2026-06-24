@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إضافة محاضرة — معهد ASA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue-dark:#1a3a6b;--blue-mid:#2a5298;--red:#e63946;--red-hover:#c1121f;--bg:#f4f6f9;--g100:#e9ecef;--g200:#dee2e6;--g400:#adb5bd;--g600:#6c757d;--g800:#343a40;--sw:220px;--shadow:0 2px 12px rgba(26,58,107,.08);--r:10px}
+body{font-family:"Cairo",sans-serif;background:var(--bg);color:var(--g800);min-height:100vh;display:flex}
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--blue-dark);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100}
+.sb-brand{padding:1.4rem 1rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.sb-logo{width:50px;height:50px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;margin:0 auto 8px}
+.sb-brand-title{font-size:.88rem;font-weight:600;line-height:1.4}
+.sb-nav{list-style:none;padding:.85rem .6rem;flex:1}
+.sb-nav li{margin-bottom:3px}
+.sb-link{display:flex;align-items:center;gap:9px;padding:.65rem .7rem;border-radius:8px;text-decoration:none;color:rgba(255,255,255,.82);font-size:.8rem;font-weight:500;transition:background .15s}
+.sb-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.sb-link.active{background:var(--red);color:#fff}
+.sb-num{width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;flex-shrink:0}
+.sb-link.active .sb-num{background:rgba(255,255,255,.25)}
+.sb-user{padding:.9rem;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:var(--blue-mid);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.sb-uname{font-size:.82rem;font-weight:600}.sb-urole{font-size:.68rem;color:var(--g400)}
+.main{flex:1;margin-right:var(--sw);display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;padding:.9rem 1.6rem;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow);position:sticky;top:0;z-index:50;gap:1rem}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--blue-dark)}
+.breadcrumb{font-size:.76rem;color:var(--g600);display:flex;align-items:center;gap:5px;margin-top:2px}
+.breadcrumb a{color:var(--blue-dark);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.5rem 1.1rem;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:background .15s;border:none;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:var(--red-hover)}
+.btn-outline{background:transparent;color:var(--blue-dark);border:1.5px solid var(--g200)}.btn-outline:hover{background:var(--g100)}
+.content{padding:1.4rem 1.6rem 2rem;flex:1}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);max-width:680px}
+.card-header{padding:1rem 1.4rem;border-bottom:1px solid var(--g100)}
+.card-header h2{font-size:.95rem;font-weight:700;color:var(--blue-dark)}
+.form-body{padding:1.4rem}
+.sec-title{font-size:.78rem;font-weight:700;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.9rem;padding-bottom:.45rem;border-bottom:2px solid var(--g100)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.1rem;margin-bottom:1.3rem}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.span2{grid-column:span 2}
+label{font-size:.8rem;font-weight:600;color:var(--g800)}
+.req{color:var(--red)}
+input,select,textarea{padding:.52rem .8rem;border:1.5px solid var(--g200);border-radius:8px;font-family:inherit;font-size:.83rem;color:var(--g800);background:var(--bg);outline:none;transition:border .15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--blue-mid);background:#fff}
+.card-footer{padding:1rem 1.4rem;border-top:1px solid var(--g100);display:flex;justify-content:flex-end;gap:.7rem}
+.success{display:none;background:#d8f3dc;color:#2d6a4f;border-radius:8px;padding:.8rem 1.1rem;margin-bottom:1.1rem;font-size:.88rem;font-weight:600;align-items:center;gap:7px}
+.success.show{display:flex}
+.days-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.day-checkbox{display:flex;align-items:center;gap:6px;padding:.4rem .7rem;border:1.5px solid var(--g200);border-radius:7px;cursor:pointer;font-size:.8rem;font-weight:500;transition:all .15s;user-select:none}
+.day-checkbox input{width:auto;margin:0}
+.day-checkbox:has(input:checked){background:#e8f0fe;border-color:var(--blue-mid);color:var(--blue-dark)}
+.menu-btn{display:none;background:var(--blue-dark);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-size:1.05rem;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90}
+@media(max-width:768px){.sidebar{transform:translateX(100%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.overlay.open{display:block}.main{margin-right:0}.menu-btn{display:block}.content{padding:1rem}.grid{grid-template-columns:1fr}.fg.span2{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div class="overlay" id="ov"></div>
+<aside class="sidebar" id="sb">
+  <div class="sb-brand"><div class="sb-logo">ASA</div><div class="sb-brand-title">نظام إدارة المعهد</div></div>
+  <ul class="sb-nav">
+    <li><a class="sb-link" href="../index.html"><span class="sb-num">00</span> 🏠 <span>لوحة التحكم</span></a></li>
+    <li><a class="sb-link" href="../01-students/list.html"><span class="sb-num">01</span> 🎓 <span>تسجيل الطلاب</span></a></li>
+    <li><a class="sb-link" href="../02-attendance/mark.html"><span class="sb-num">02</span> 📋 <span>الحضور والغياب</span></a></li>
+    <li><a class="sb-link active" href="view.html"><span class="sb-num">03</span> 📅 <span>الجدول والمواعيد</span></a></li>
+    <li><a class="sb-link" href="../04-payments/list.html"><span class="sb-num">04</span> 💰 <span>الرسوم والمدفوعات</span></a></li>
+    <li><a class="sb-link" href="../05-grades/view.html"><span class="sb-num">05</span> 📊 <span>النتائج والدرجات</span></a></li>
+  </ul>
+  <div class="sb-user"><div class="sb-avatar">م</div><div><div class="sb-uname">محمد أحمد</div><div class="sb-urole">مسؤول النظام</div></div></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="mb">☰</button>
+    <div><h1>إضافة محاضرة جديدة</h1><div class="breadcrumb"><a href="../index.html">الرئيسية</a>›<a href="view.html">الجدول</a>›<span>إضافة</span></div></div>
+    <a class="btn btn-outline" href="view.html">← رجوع</a>
+  </header>
+  <main class="content">
+    <div class="success" id="ok">✅ تمت إضافة المحاضرة للجدول بنجاح!</div>
+    <div class="card">
+      <div class="card-header"><h2>📅 بيانات المحاضرة</h2></div>
+      <div class="form-body">
+        <div class="sec-title">تفاصيل المادة</div>
+        <div class="grid">
+          <div class="fg span2"><label>اسم المادة الدراسية <span class="req">*</span></label><input type="text" placeholder="مثال: نظم المعلومات الإدارية"></div>
+          <div class="fg"><label>أستاذ المادة <span class="req">*</span></label><select><option value="">اختر الأستاذ...</option><option>د. سامي حسن</option><option>د. ريم علي</option><option>د. هالة منصور</option><option>د. خالد فارس</option><option>م. طارق محمد</option></select></div>
+          <div class="fg"><label>القاعة / المعمل <span class="req">*</span></label><select><option value="">اختر...</option><option>قاعة A1</option><option>قاعة A2</option><option>قاعة B1</option><option>قاعة B2</option><option>قاعة C1</option><option>قاعة D1</option><option>معمل 1</option><option>معمل 2</option></select></div>
+          <div class="fg"><label>القسم <span class="req">*</span></label><select><option value="">اختر...</option><option>نظم معلومات</option><option>محاسبة</option><option>إدارة أعمال</option><option>كل الأقسام</option></select></div>
+          <div class="fg"><label>السنة الدراسية <span class="req">*</span></label><select><option value="">اختر...</option><option>الأولى</option><option>الثانية</option><option>الثالثة</option></select></div>
+        </div>
+        <div class="sec-title">الوقت</div>
+        <div class="grid">
+          <div class="fg"><label>وقت البداية <span class="req">*</span></label><input type="time" value="09:00"></div>
+          <div class="fg"><label>وقت النهاية <span class="req">*</span></label><input type="time" value="11:00"></div>
+          <div class="fg"><label>الفصل الدراسي</label><select><option>الفصل الأول 2025-2026</option><option>الفصل الثاني 2024-2025</option></select></div>
+          <div class="fg"><label>نوع المحاضرة</label><select><option>محاضرة نظري</option><option>معمل عملي</option><option>سيمنار</option></select></div>
+        </div>
+        <div class="sec-title">أيام الأسبوع</div>
+        <div class="days-grid" style="margin-bottom:1.3rem">
+          <label class="day-checkbox"><input type="checkbox"> السبت</label>
+          <label class="day-checkbox"><input type="checkbox" checked> الأحد</label>
+          <label class="day-checkbox"><input type="checkbox"> الاثنين</label>
+          <label class="day-checkbox"><input type="checkbox"> الثلاثاء</label>
+          <label class="day-checkbox"><input type="checkbox" checked> الأربعاء</label>
+          <label class="day-checkbox"><input type="checkbox"> الخميس</label>
+        </div>
+        <div class="sec-title">ملاحظات</div>
+        <div class="fg"><textarea placeholder="ملاحظات إضافية عن المحاضرة..." style="min-height:80px"></textarea></div>
+      </div>
+      <div class="card-footer"><a class="btn btn-outline" href="view.html">إلغاء</a><button class="btn btn-primary" onclick="save()">✓ إضافة للجدول</button></div>
+    </div>
+  </main>
+</div>
+<script src="../api.js"></script>
+<script>
+// تعبئة dropdown المواد
+API.departments.getSubjects().then(function(res){
+  var subjects=res.data||res;
+  var sel=document.getElementById('subject-id')||document.getElementById('sid');
+  if(!sel) return;
+  sel.innerHTML='<option value="">اختر المادة...</option>'+
+    subjects.map(function(s){ return '<option value="'+s.id+'">'+s.name+' ('+s.code+')</option>'; }).join('');
+}).catch(function(){});
+
+function save(){
+  var sid   =(document.getElementById('subject-id')||document.getElementById('sid')||{}).value;
+  var day   =(document.getElementById('day')||{}).value;
+  var start =(document.getElementById('start-time')||document.getElementById('startTime')||{}).value;
+  var end   =(document.getElementById('end-time')||document.getElementById('endTime')||{}).value;
+  var room  =(document.getElementById('room')||{}).value;
+  if(!sid||!day||!start||!end){ alert('يرجى تعبئة جميع الحقول'); return; }
+  var btn=document.querySelector('.btn-primary');
+  if(btn){ btn.disabled=true; btn.textContent='جارٍ الحفظ...'; }
+  API.schedule.create({ subjectId:parseInt(sid), dayOfWeek:day, startTime:start, endTime:end, room:room||'' })
+    .then(function(){
+      var ok=document.getElementById('ok');
+      if(ok) ok.classList.add('show');
+      setTimeout(function(){ location.href='view.html'; },1500);
+    }).catch(function(err){
+      if(btn){ btn.disabled=false; btn.textContent='✓ حفظ'; }
+      alert('❌ '+(err.message||'تعارض في الجدول أو خطأ في البيانات'));
+    });
+}
+
+(function(){
+  var m=document.getElementById('mb')||document.getElementById('menuToggle');
+  var s=document.getElementById('sb')||document.getElementById('sidebar');
+  var o=document.getElementById('ov')||document.getElementById('sidebarOverlay');
+  m&&m.addEventListener('click',function(){ s&&s.classList.toggle('open'); o&&o.classList.toggle('open'); });
+  o&&o.addEventListener('click',function(){ s&&s.classList.remove('open'); o&&o.classList.remove('open'); });
+})();
+</script>
+</body></html>
